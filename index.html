@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f4">
+    <link rel="icon" href="data:,">
+    <title>Family Financial Planner</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <script src="app.js?v=2" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="Family Financial Planner home">
+          <span class="brand-mark" aria-hidden="true">F</span>
+          <span>Family<span class="brand-light">Planner</span></span>
+        </a>
+        <p class="side-label">YOUR HOUSEHOLD</p>
+        <nav class="navigation" aria-label="Main navigation">
+          <button class="nav-link active" data-page="overview"><span aria-hidden="true">◫</span> Overview</button>
+          <button class="nav-link" data-page="budget"><span aria-hidden="true">▤</span> Budget tracker</button>
+          <button class="nav-link" data-page="accounts"><span aria-hidden="true">◈</span> Investment accounts</button>
+          <button class="nav-link" data-page="retirement"><span aria-hidden="true">↗</span> Retirement simulator</button>
+          <button class="nav-link" data-page="tax"><span aria-hidden="true">▧</span> Tax planner</button>
+          <button class="nav-link" data-page="scenarios"><span aria-hidden="true">⇄</span> What-if scenarios</button>
+        </nav>
+        <div class="sidebar-note">
+          <span class="privacy-dot"></span>
+          <div><strong>Stored on this device</strong><small>No account or cloud sync</small></div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">HOUSEHOLD FINANCES</p>
+            <h1 id="page-title">Overview</h1>
+          </div>
+          <div class="top-actions">
+            <span class="local-badge"><span class="privacy-dot"></span> Private to this browser</span>
+            <button class="button button-quiet" id="export-data" type="button">Export data</button>
+          </div>
+        </header>
+
+        <div id="notice" class="notice" role="status" hidden></div>
+
+        <section class="page active" id="page-overview" aria-labelledby="page-title">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">YOUR PLAN, AT A GLANCE</p>
+              <h2>Small steps add up.</h2>
+              <p class="muted">A starting point for tracking the household plan and exploring the years ahead.</p>
+            </div>
+            <div class="date-pill" id="today-label"></div>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card accent-card">
+              <span class="metric-label">Tracked investments</span>
+              <strong class="metric-value" id="metric-investments">$0</strong>
+              <span class="metric-foot">Balances entered in accounts</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">Projected at retirement</span>
+              <strong class="metric-value" id="metric-projection">$0</strong>
+              <span class="metric-foot" id="metric-retirement-age">At age 65 · estimate</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">Monthly budget</span>
+              <strong class="metric-value" id="metric-budget">$0</strong>
+              <span class="metric-foot">Planned recurring expenses</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">Bills checked off</span>
+              <strong class="metric-value" id="metric-paid">0 / 0</strong>
+              <span class="metric-foot" id="metric-paid-note">This month</span>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel projection-panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">RETIREMENT OUTLOOK</p><h3>Projected portfolio</h3></div>
+                <button class="text-button" data-go="retirement">Adjust assumptions <span aria-hidden="true">→</span></button>
+              </div>
+              <div class="chart-summary"><strong id="chart-final-value">$0</strong><span>estimated balance at retirement</span></div>
+              <div class="bar-chart" id="overview-chart" role="img" aria-label="Projected portfolio by age"></div>
+              <p class="chart-caption">Illustrative growth only. Contributions are assumed at year-end; returns are not guaranteed.</p>
+            </article>
+            <article class="panel goals-panel">
+              <div class="panel-heading"><div><p class="eyebrow">SAVING WITH PURPOSE</p><h3>Annual goals</h3></div></div>
+              <div id="overview-goals" class="goal-list"></div>
+              <button class="button button-secondary full-button" data-go="budget" type="button">Update savings goals</button>
+            </article>
+          </div>
+          <div class="disclaimer">
+            <strong>Prototype, not financial or tax advice.</strong> This browser-only version has no login, encrypted cloud database, or multi-device sync. Do not enter account credentials or other highly sensitive information. Tax estimates and advanced retirement strategies are not implemented yet.
+          </div>
+        </section>
+
+        <section class="page" id="page-budget" hidden>
+          <div class="section-intro">
+            <div><p class="eyebrow">MONTHLY CASH FLOW</p><h2>Budget tracker</h2><p class="muted">Edit the planned amounts and check off payments as they’re made.</p></div>
+            <label class="field month-field">Month<input type="month" id="budget-month"></label>
+          </div>
+          <div class="budget-summary-grid">
+            <article class="panel compact-stat"><span class="metric-label">Planned this month</span><strong id="budget-total">$0</strong></article>
+            <article class="panel compact-stat"><span class="metric-label">Paid so far</span><strong id="budget-paid-total">$0</strong></article>
+            <article class="panel compact-stat"><span class="metric-label">Checklist progress</span><strong id="budget-progress">0%</strong></article>
+          </div>
+          <article class="panel table-panel">
+            <div class="panel-heading"><div><p class="eyebrow">RECURRING EXPENSES</p><h3>Monthly payments</h3></div><span class="muted small" id="payment-count"></span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Payment</th><th>Planned amount</th><th class="align-right">Status</th></tr></thead>
+                <tbody id="budget-rows"></tbody>
+              </table>
+            </div>
+          </article>
+          <div class="section-heading"><div><p class="eyebrow">BUILD THE BUFFER</p><h3>Savings goals</h3></div></div>
+          <div id="savings-goals" class="savings-grid"></div>
+          <article class="panel checklist-panel">
+            <div class="panel-heading"><div><p class="eyebrow">ONCE A YEAR</p><h3>Financial checklist</h3></div></div>
+            <div id="yearly-checklist" class="yearly-list"></div>
+          </article>
+        </section>
+
+        <section class="page" id="page-accounts" hidden>
+          <div class="section-intro">
+            <div><p class="eyebrow">MANUAL ENTRY</p><h2>Investment accounts</h2><p class="muted">Track balances and contributions without linking financial institutions.</p></div>
+            <button class="button button-primary" id="add-account" type="button">＋ Add account</button>
+          </div>
+          <div class="account-total panel"><div><span class="metric-label">Total tracked investments</span><strong id="accounts-total">$0</strong></div><span class="muted small">Pension is recorded separately from investment assets.</span></div>
+          <div id="accounts-list" class="accounts-list"></div>
+          <div class="disclaimer">Balances, contribution amounts, and return assumptions are manually entered. Pension benefit calculations and employer-match rules are not modeled in this prototype.</div>
+        </section>
+
+        <section class="page" id="page-retirement" hidden>
+          <div class="section-intro">
+            <div><p class="eyebrow">A TRANSPARENT ESTIMATE</p><h2>Retirement simulator</h2><p class="muted">Change the assumptions and see how a simple portfolio projection responds.</p></div>
+          </div>
+          <div class="simulator-layout">
+            <article class="panel assumptions-panel">
+              <p class="eyebrow">EDIT ASSUMPTIONS</p><h3>Planning inputs</h3>
+              <div class="field-grid">
+                <label class="field">Current age<input type="number" min="18" max="100" step="1" data-assumption="currentAge"></label>
+                <label class="field">Retirement age<input type="number" min="19" max="100" step="1" data-assumption="retirementAge"></label>
+                <label class="field">Apply return to all investment accounts<input type="number" min="-50" max="100" step="0.1" data-assumption="returnRate"><span class="field-suffix">%</span></label>
+                <label class="field">Inflation<input type="number" min="-10" max="50" step="0.1" data-assumption="inflation"><span class="field-suffix">%</span></label>
+                <label class="field">Annual retirement spending<input type="number" min="0" step="1000" data-assumption="annualSpend"></label>
+                <label class="field">Annual pension income<input type="number" min="0" step="1000" data-assumption="pensionAnnual"></label>
+              </div>
+              <p class="small muted">Returns are nominal. Inflation is shown as an assumption but not applied to this basic projection.</p>
+              <div class="assumption-actions"><button class="button button-secondary" id="save-current-scenario" type="button">Save as scenario</button><button class="text-button" data-go="scenarios">Compare scenarios →</button></div>
+            </article>
+            <article class="panel result-panel">
+              <p class="eyebrow">PROJECTED RESULT</p><h3 id="projection-result">$0</h3>
+              <p class="muted" id="projection-summary">Estimated portfolio at retirement</p>
+              <div class="result-divider"></div>
+              <div class="result-line"><span>Annual contributions</span><strong id="sim-contributions">$0</strong></div>
+              <div class="result-line"><span>Illustrative 4% portfolio draw</span><strong id="sim-draw">$0</strong></div>
+              <div class="result-line"><span>Pension entered</span><strong id="sim-pension">$0</strong></div>
+              <p class="small muted">The 4% figure is a planning illustration, not a recommended or guaranteed withdrawal rate. Income shown is before taxes.</p>
+            </article>
+          </div>
+          <article class="panel projection-table-panel">
+            <div class="panel-heading"><div><p class="eyebrow">YEAR-BY-YEAR</p><h3>Portfolio projection</h3></div><span class="small muted">End-of-year contribution assumption</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Age</th><th>Starting portfolio</th><th>Contributions</th><th>Estimated ending portfolio</th></tr></thead><tbody id="projection-rows"></tbody></table></div>
+          </article>
+          <div class="disclaimer"><strong>Important:</strong> This is a simplified compound-growth illustration, not a full retirement plan. It does not model withdrawals, account-specific tax treatment, RMDs, Social Security, salary changes, or sequence-of-returns risk.</div>
+        </section>
+
+        <section class="page" id="page-tax" hidden>
+          <div class="section-intro"><div><p class="eyebrow">TAX YEAR AND ASSUMPTIONS MATTER</p><h2>Tax planner</h2><p class="muted">A transparent tax engine is a future phase—not something this prototype should approximate.</p></div></div>
+          <article class="tax-callout panel">
+            <div class="tax-icon" aria-hidden="true">%</div><div><p class="eyebrow">NOT YET IMPLEMENTED</p><h3>No tax results are calculated</h3><p>This prototype does not estimate federal or Kansas income tax, Roth conversions, capital gains, Social Security taxation, or required minimum distributions. It will not display made-up tax savings or lifetime outcomes.</p></div>
+          </article>
+          <div class="tax-requirements">
+            <h3>What a reliable tax planner needs</h3>
+            <div class="requirement-grid">
+              <div><strong>Visible tax year</strong><span>Current law, with dated and reviewable assumptions.</span></div>
+              <div><strong>Household details</strong><span>Filing status, deductions, income sources, and state residency.</span></div>
+              <div><strong>Taxable events</strong><span>Conversions, RMDs, capital gains, and taxable Social Security.</span></div>
+              <div><strong>Independent checks</strong><span>Tests against published examples and review by a qualified tax professional.</span></div>
+            </div>
+          </div>
+          <div class="disclaimer">Tax law changes. Any future calculations should be estimates only and verified with a tax professional before acting.</div>
+        </section>
+
+        <section class="page" id="page-scenarios" hidden>
+          <div class="section-intro"><div><p class="eyebrow">COMPARE THE TRADE-OFFS</p><h2>What-if scenarios</h2><p class="muted">Save a snapshot of the current retirement assumptions and compare projections.</p></div><button class="button button-primary" id="save-scenario" type="button">＋ Save current plan</button></div>
+          <div class="scenario-current panel"><div><p class="eyebrow">CURRENT ASSUMPTIONS</p><h3 id="current-plan-label">Retirement plan</h3><p class="muted" id="current-plan-detail"></p></div><strong id="current-plan-value">$0</strong></div>
+          <div id="scenario-list" class="scenario-grid"></div>
+          <div class="disclaimer">Saved scenarios are stored in this browser only. Projections use the same simplified growth model as the simulator and are not guarantees.</div>
+        </section>
+      </main>
+    </div>
+    <div class="mobile-nav-wrap"><nav class="mobile-nav" aria-label="Mobile navigation"></nav></div>
+  </body>
+</html>
